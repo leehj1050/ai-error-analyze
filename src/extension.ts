@@ -33,37 +33,35 @@ const startClipboardWatcher = async () => {
 
   setInterval(async () => {
     if (isPromptOpen) return;
+
     const text = await vscode.env.clipboard.readText();
 
     if (!text || text === lastText) return;
 
     lastText = text;
 
-    // 복사한 내용이 에러로그가 아니면 리턴
     if (!isErrorLog(text)) return;
 
-    isPromptOpen = true;  
+    isPromptOpen = true;
 
-    // 커맨드전 컨펌 하기
-    vscode.window.showInformationMessage(
-      "에러 로그를 검색 하시겠습니까?",
-      "분석",
-      "취소"
-    ).then((choice) => {
-      if (choice === "분석") {
-        vscode.commands.executeCommand(
-          "ai-error-analyze.autoAnalyze",
-          text
-        );
-      }
-      isPromptOpen = false;
-    })
-
+    vscode.window
+      .showInformationMessage("에러 로그를 검색 하시겠습니까?", "분석", "취소")
+      .then((choice) => {
+        if (choice === "분석") {
+          vscode.commands.executeCommand(
+            "ai-error-analyze.autoAnalyze",
+            text
+          );
+        }
+        isPromptOpen = false;
+      });
   }, 1000);
 };
 
 // activate
-export function activate(context: vscode.ExtensionContext) {
+export async function activate(context: vscode.ExtensionContext) {
+  //클립보드 초기화
+  await vscode.env.clipboard.writeText("");
   console.log("🚀 익스텐션 활성화됨");
   console.log("API KEY:", process.env.OPENAI_API_KEY);
 
@@ -76,7 +74,7 @@ export function activate(context: vscode.ExtensionContext) {
     }
 
     if (!text) {
-      vscode.window.showErrorMessage("클립보드 비어있음");
+      vscode.window.showWarningMessage("검색할 에러코드를 드래그하세요!");
       return;
     }
 
@@ -142,10 +140,12 @@ const analyzeWithAI = async (errorText: string) => {
 
   const data = await res.json() as any;
   console.log("⭐️ GPT 응답 데이터 :::: " , data)
-  return data.output?.[0]?.content?.[0]?.text || "⚠️ 응답 실패 , 다시 시도해주세요!";
+  return data.output?.[0]?.content?.find((c:any) => c.type === "output_text")?.text || "⚠️ 응답 실패 , 다시 시도해주세요!";
 };
 
 const showResultWebview = (result: string) => {
+  const safe = result.replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
   const panel = vscode.window.createWebviewPanel(
     "aiErrorResult",
     "🧠 AI Error Analysis",
@@ -159,7 +159,7 @@ const showResultWebview = (result: string) => {
         <h2>🧠 AI 에러 분석 결과</h2>
 
         <div style="white-space: pre-wrap; line-height: 1.6;">
-          ${result}
+          ${safe}
         </div>
       </body>
     </html>

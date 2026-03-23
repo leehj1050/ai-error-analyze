@@ -17,13 +17,6 @@
         "command": "ai-error-analyze.autoAnalyze",
         "title": "Analyze Error from Clipboard"
       }
-    ],
-    "keybindings": [
-      {
-        "command": "ai-error-analyze.autoAnalyze",
-        "key": "ctrl+shift+e",
-        "when": "terminalFocus"
-      }
     ]
   },
   "scripts": {
