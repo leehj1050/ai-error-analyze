@@ -16,6 +16,19 @@
       {
         "command": "ai-error-analyze.autoAnalyze",
         "title": "Analyze Error from Clipboard"
+      },
+      {
+        "command": "ai-error-analyze.setApiKey",
+        "title": "Set OpenAI API Key"
+      }
+    ],
+    "keybindings": [
+      {
+        "command": "ai-error-analyze.autoAnalyze",
+        "key": "cmd+alt+e",
+        "mac": "cmd+alt+e",
+        "win": "ctrl+alt+e",
+        "when": "editorTextFocus || terminalFocus"
       }
     ]
   },
